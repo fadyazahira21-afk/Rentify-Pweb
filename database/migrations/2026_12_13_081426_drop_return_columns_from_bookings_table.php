@@ -1,0 +1,24 @@
+<?php
+ 
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+ 
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('bookings', function (Blueprint $table) {
+            $table->dropColumn(['returned_at', 'late_days', 'penalty']);
+        });
+    }
+ 
+    public function down(): void
+    {
+        Schema::table('bookings', function (Blueprint $table) {
+            $table->date('returned_at')->nullable();
+            $table->unsignedInteger('late_days')->default(0);
+            $table->decimal('penalty', 12, 2)->default(0);
+        });
+    }
+};
