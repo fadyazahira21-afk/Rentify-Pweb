@@ -9,10 +9,10 @@ Rentify adalah aplikasi web penyewaan barang berbasis **Laravel 12** dan **MySQL
 
 | No | Nama | NIM |
 |----|------|-----|
-| 1 | (isi nama) | (isi NIM) |
-| 2 | (isi nama) | (isi NIM) |
-| 3 | (isi nama) | (isi NIM) |
-| 4 | (isi nama) | (isi NIM) |
+| 1 | Fadya Zahira | 240705002 |
+| 2 | Cut Ismaton Nufus | 240705025 |
+| 3 | Salsabila | 240705037 |
+| 4 | Maqfirah Mz | 240705165 |
 
 ## Fitur
 
