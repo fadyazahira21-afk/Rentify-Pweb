@@ -12,12 +12,13 @@ class Booking extends Model
 {
     protected $fillable = [
         'booking_code', 'user_id', 'start_date', 'end_date',
-        'total_days', 'total_price', 'status', 'note',
+        'total_days', 'total_price', 'status', 'note', 'return_requested_at',
     ];
  
     protected $casts = [
         'start_date' => 'date',
         'end_date'   => 'date',
+        'return_requested_at' => 'datetime',
     ];
  
     public function user(): BelongsTo
@@ -58,9 +59,24 @@ class Booking extends Model
         return $this->payments()->where('status', 'terverifikasi')->exists();
     }
  
+    // Penyewa sudah mengajukan pengembalian, tapi admin belum mengecek barangnya.
+    public function awaitingReturnCheck(): bool
+    {
+        return $this->status === 'disewa' && $this->return_requested_at !== null;
+    }
+
+    public function statusLabel(): string
+    {
+        return $this->awaitingReturnCheck() ? 'Menunggu pengecekan' : ucfirst($this->status);
+    }
+
     // Warna label status untuk tampilan.
     public function badgeClass(): string
     {
+        if ($this->awaitingReturnCheck()) {
+            return 'bg-orange-100 text-orange-800';
+        }
+
         return match ($this->status) {
             'menunggu'     => 'bg-amber-100 text-amber-800',
             'disewa'       => 'bg-blue-100 text-blue-800',

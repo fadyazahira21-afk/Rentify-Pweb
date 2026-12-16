@@ -63,12 +63,36 @@
                 </table>
             </div>
 
+            {{-- Pengajuan pengembalian oleh penyewa --}}
+            @if ($isOwner && !$isAdmin && $booking->status === 'disewa')
+                <div class="card p-6 text-sm">
+                    <p class="font-bold text-slate-900">Pengembalian Barang</p>
+                    @if ($booking->awaitingReturnCheck())
+                        <p class="mt-1 text-slate-600">Diajukan pada {{ $booking->return_requested_at->format('d/m/Y') }}. Menunggu admin mengecek barang dan mengonfirmasi.</p>
+                    @else
+                        <p class="mt-1 text-slate-600">Bawa barang ke toko, lalu ajukan pengembalian. Status berubah setelah admin mengecek barang.</p>
+                        <form method="POST" action="{{ route('bookings.request-return', $booking) }}" class="mt-4"
+                              onsubmit="return confirm('Ajukan pengembalian barang ini?')">
+                            @csrf
+                            @method('PATCH')
+                            <button class="btn-primary">Ajukan Pengembalian</button>
+                        </form>
+                    @endif
+                </div>
+            @endif
+
             {{-- Pengembalian barang oleh admin --}}
             @if ($isAdmin && $booking->status === 'disewa')
                 <form method="POST" action="{{ route('admin.bookings.return', $booking) }}" class="card grid gap-4 p-6 sm:grid-cols-3">
                     @csrf
                     @method('PATCH')
                     <p class="font-bold text-slate-900 sm:col-span-3">Catat Pengembalian</p>
+                    @if ($booking->awaitingReturnCheck())
+                        <p class="rounded-xl bg-orange-50 px-4 py-3 text-sm text-orange-800 sm:col-span-3">
+                            Penyewa mengajukan pengembalian pada {{ $booking->return_requested_at->format('d/m/Y') }}. Cek barangnya, lalu konfirmasi.
+                        </p>
+                    @endif
+
                     <div>
                         <label class="label">Kondisi barang</label>
                         <select name="item_condition" class="input">
@@ -85,7 +109,7 @@
                         <label class="label">Catatan</label>
                         <input type="text" name="note" class="input">
                     </div>
-                    <div class="sm:col-span-3"><button class="btn-primary">Tandai Dikembalikan</button></div>
+                    <div class="sm:col-span-3"><button class="btn-primary">Konfirmasi Dikembalikan</button></div>
                 </form>
             @endif
 

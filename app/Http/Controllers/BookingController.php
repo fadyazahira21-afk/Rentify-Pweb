@@ -119,6 +119,21 @@ class BookingController extends Controller
             ->with('success', 'Pengajuan sewa terkirim dan menunggu persetujuan admin.');
     }
  
+    // Hanya pemberitahuan. Status dan stok baru berubah setelah admin mengonfirmasi.
+    public function requestReturn(Booking $booking)
+    {
+        abort_unless($booking->user_id === auth()->id() && !auth()->user()->isAdmin(), 403);
+
+        if ($booking->status !== 'disewa' || $booking->return_requested_at) {
+            return back()->with('error', 'Pengembalian tidak dapat diajukan untuk sewa ini.');
+        }
+
+        $booking->update(['return_requested_at' => now()]);
+
+        return back()->with('success',
+            'Pengembalian diajukan. Menunggu admin mengecek barang.');
+    }
+
     public function show(Booking $booking)
     {
         // Pemilik booking atau admin yang boleh melihat.

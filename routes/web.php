@@ -37,6 +37,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('bookings', BookingController::class)
         ->only(['index', 'create', 'store', 'show']);
  
+    // Customer: beri tahu admin bahwa barang dikembalikan
+    Route::patch('/bookings/{booking}/request-return', [BookingController::class, 'requestReturn'])
+        ->name('bookings.request-return');
+ 
     // Customer: kirim pembayaran dan beri ulasan
     Route::post('/bookings/{booking}/payments', [PaymentController::class, 'store'])
         ->name('payments.store');
