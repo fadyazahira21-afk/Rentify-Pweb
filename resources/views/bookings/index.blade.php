@@ -1,59 +1,37 @@
 @extends('layouts.app')
- 
+
 @section('title', 'Sewa Saya')
- 
+
 @section('content')
-    <div class="flex justify-between items-center mb-5">
-        <h1 class="text-2xl font-bold">Sewa Saya</h1>
-        <a href="{{ route('bookings.create') }}" class="bg-violet-600 text-white px-4 py-2
-            rounded-lg text-sm">+ Ajukan Sewa</a>
+    <x-header title="Sewa Saya" subtitle="Riwayat dan status pengajuan sewamu.">
+        <a href="{{ route('bookings.create') }}" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Ajukan Sewa</a>
+    </x-header>
+
+    <div class="card overflow-x-auto">
+        @if ($bookings->isEmpty())
+            <x-empty text="Belum ada sewa.">
+                <a href="{{ route('catalog.index') }}" class="btn-light mt-4">Lihat Katalog</a>
+            </x-empty>
+        @else
+            <table class="table-modern">
+                <thead>
+                    <tr><th>Kode</th><th>Tanggal</th><th>Barang</th><th>Total</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach ($bookings as $booking)
+                        <tr>
+                            <td class="font-bold text-slate-900">{{ $booking->booking_code }}</td>
+                            <td>{{ $booking->start_date->format('d/m/Y') }} – {{ $booking->end_date->format('d/m/Y') }}</td>
+                            <td class="max-w-[16rem] truncate">{{ $booking->products->pluck('name')->join(', ') }}</td>
+                            <td class="font-semibold">Rp {{ number_format($booking->total_price, 0, ',', '.') }}</td>
+                            <td><x-badge :booking="$booking" /></td>
+                            <td class="text-right"><a href="{{ route('bookings.show', $booking) }}" class="btn-light !py-1.5">Detail</a></td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
     </div>
- 
-    <div class="bg-white rounded-xl border border-slate-100 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead class="bg-slate-50 text-left text-slate-500">
-                <tr>
-                    <th class="px-4 py-3">Kode</th>
-                    <th class="px-4 py-3">Tanggal</th>
-                    <th class="px-4 py-3">Barang</th>
-                    <th class="px-4 py-3">Total</th>
-                    <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3"></th>
-                </tr>
-            </thead>
-            <tbody class="divide-y">
-                @forelse ($bookings as $booking)
-                    <tr>
-                        <td class="px-4 py-3">{{ $booking->booking_code }}</td>
-                        <td class="px-4 py-3">
-                            {{ $booking->start_date->format('d/m/Y') }} –
-                            {{ $booking->end_date->format('d/m/Y') }}
-                        </td>
-                        <td class="px-4 py-3">
-                            {{ $booking->products->pluck('name')->join(', ') }}
-                        </td>
-                        <td class="px-4 py-3">
-                            Rp {{ number_format($booking->total_price, 0, ',', '.') }}
-                        </td>
-                        <td class="px-4 py-3">
-                            <span class="px-2 py-0.5 rounded-full {{ $booking->badgeClass()
-                                }}">
-                                {{ ucfirst($booking->status) }}
-                            </span>
-                        </td>
-                        <td class="px-4 py-3 text-right">
-                            <a href="{{ route('bookings.show', $booking) }}"
-                               class="text-violet-700">Detail</a>
-                        </td>
-                    </tr>
-                @empty
-                    <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">
-                        Belum ada sewa.
-                    </td></tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
- 
-    <div class="mt-5">{{ $bookings->links() }}</div>
+
+    <div class="mt-6">{{ $bookings->links() }}</div>
 @endsection

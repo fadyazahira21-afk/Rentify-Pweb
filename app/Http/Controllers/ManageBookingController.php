@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
  
 class ManageBookingController extends Controller
 {
-    private const DENDA_PER_HARI = 25000;
+    public const DENDA_PER_HARI = 25000;
  
     public function index(Request $request)
     {

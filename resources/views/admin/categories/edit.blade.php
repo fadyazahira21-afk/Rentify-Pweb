@@ -1,16 +1,19 @@
 @extends('layouts.app')
- 
+
 @section('title', 'Edit Kategori')
- 
+
 @section('content')
-    <h1 class="text-2xl font-bold mb-5">Edit Kategori</h1>
- 
-    <form method="POST" action="{{ route('admin.categories.update', $category) }}"
-          class="bg-white rounded-xl border border-slate-100 p-6 max-w-xl space-y-4">
-        @csrf
-        @method('PUT')
-        @include('admin.categories._form')
-        <button class="bg-violet-600 text-white px-4 py-2 rounded-lg text-sm">Simpan
-            Perubahan</button>
-    </form>
+    <div class="mx-auto max-w-2xl">
+        <x-header title="Edit Kategori" />
+
+        <form method="POST" action="{{ route('admin.categories.update', $category) }}" class="card space-y-5 p-6 sm:p-8">
+            @csrf
+            @method('PUT')
+            @include('admin.categories._form')
+            <div class="flex gap-3 border-t border-slate-100 pt-5">
+                <button class="btn-primary">Simpan Perubahan</button>
+                <a href="{{ route('admin.categories.index') }}" class="btn-light">Batal</a>
+            </div>
+        </form>
+    </div>
 @endsection

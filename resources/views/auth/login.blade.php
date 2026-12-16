@@ -1,29 +1,27 @@
 @extends('layouts.app')
- 
+
 @section('title', 'Masuk')
- 
+
 @section('content')
-    <div class="max-w-md mx-auto bg-white rounded-xl border border-slate-100 p-6">
-        <h1 class="text-xl font-bold mb-4">Masuk ke Rentify</h1>
- 
+    <x-auth-shell title="Masuk ke Rentify" subtitle="Selamat datang kembali.">
         <form method="POST" action="{{ route('login') }}" class="space-y-4">
             @csrf
             <div>
-                <label class="block text-sm font-medium mb-1">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                @error('email') <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                <label class="label" for="email">Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus class="input">
+                @error('email') <p class="error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">Password</label>
-                <input type="password" name="password" required class="w-full rounded-lg
-                    border border-slate-300 px-3 py-2 text-sm">
+                <label class="label" for="password">Password</label>
+                <input id="password" type="password" name="password" required class="input">
             </div>
             <label class="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="remember"> Ingat saya
+                <input type="checkbox" name="remember" class="h-4 w-4 accent-brand-600"> Ingat saya
             </label>
-            <button class="w-full bg-violet-600 text-white py-2 rounded-lg">Masuk</button>
+            <button class="btn-primary w-full !py-3">Masuk</button>
         </form>
-    </div>
+        <p class="mt-5 text-center text-sm text-slate-500">
+            Belum punya akun? <a href="{{ route('register') }}" class="font-bold text-brand-700 hover:underline">Daftar</a>
+        </p>
+    </x-auth-shell>
 @endsection

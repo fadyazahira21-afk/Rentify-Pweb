@@ -13,6 +13,9 @@ class BookingController extends Controller
 {
     public function index()
     {
+        // Admin mewakili toko, jadi tidak menyewa.
+        abort_if(auth()->user()->isAdmin(), 403);
+
         $bookings = auth()->user()->bookings()->with('products')->latest()->paginate(10);
  
         return view('bookings.index', compact('bookings'));
@@ -20,6 +23,9 @@ class BookingController extends Controller
  
     public function create(Request $request)
     {
+        // Admin mewakili toko, jadi tidak menyewa.
+        abort_if(auth()->user()->isAdmin(), 403);
+
         $products = Product::where('is_active', true)
             ->where('stock', '>', 0)
             ->orderBy('name')
@@ -32,6 +38,9 @@ class BookingController extends Controller
  
     public function store(Request $request)
     {
+        // Admin mewakili toko, jadi tidak menyewa.
+        abort_if(auth()->user()->isAdmin(), 403);
+
         $data = $request->validate([
             'start_date'   => ['required', 'date', 'after_or_equal:today'],
             'end_date'     => ['required', 'date', 'after_or_equal:start_date'],

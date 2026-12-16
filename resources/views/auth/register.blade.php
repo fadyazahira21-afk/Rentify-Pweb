@@ -1,40 +1,34 @@
 @extends('layouts.app')
- 
+
 @section('title', 'Daftar')
- 
+
 @section('content')
-    <div class="max-w-md mx-auto bg-white rounded-xl border border-slate-100 p-6">
-        <h1 class="text-xl font-bold mb-4">Daftar Akun Customer</h1>
- 
+    <x-auth-shell title="Daftar Akun Customer" subtitle="Cukup sebentar, lalu kamu bisa mulai menyewa.">
         <form method="POST" action="{{ route('register') }}" class="space-y-4">
             @csrf
             <div>
-                <label class="block text-sm font-medium mb-1">Nama</label>
-                <input type="text" name="name" value="{{ old('name') }}" required
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                @error('name') <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                <label class="label" for="name">Nama</label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus class="input">
+                @error('name') <p class="error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                @error('email') <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                <label class="label" for="email">Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required class="input">
+                @error('email') <p class="error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">Password</label>
-                <input type="password" name="password" required class="w-full rounded-lg
-                    border border-slate-300 px-3 py-2 text-sm">
-                @error('password') <p class="text-sm text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
+                <label class="label" for="password">Password</label>
+                <input id="password" type="password" name="password" required class="input">
+                @error('password') <p class="error">{{ $message }}</p> @enderror
             </div>
             <div>
-                <label class="block text-sm font-medium mb-1">Ulangi password</label>
-                <input type="password" name="password_confirmation" required class="w-full
-                    rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <label class="label" for="password_confirmation">Ulangi password</label>
+                <input id="password_confirmation" type="password" name="password_confirmation" required class="input">
             </div>
-            <button class="w-full bg-violet-600 text-white py-2 rounded-lg">Daftar</button>
+            <button class="btn-primary w-full !py-3">Daftar</button>
         </form>
-    </div>
+        <p class="mt-5 text-center text-sm text-slate-500">
+            Sudah punya akun? <a href="{{ route('login') }}" class="font-bold text-brand-700 hover:underline">Masuk</a>
+        </p>
+    </x-auth-shell>
 @endsection

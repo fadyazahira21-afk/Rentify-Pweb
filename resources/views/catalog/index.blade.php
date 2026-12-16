@@ -1,47 +1,47 @@
 @extends('layouts.app')
- 
+
 @section('title', 'Katalog')
- 
+
 @section('content')
-    <h1 class="text-2xl font-bold mb-5">Katalog Barang</h1>
- 
-    <form method="GET" class="flex gap-2 mb-6 flex-wrap">
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari barang..."
-               class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-        <select name="category" class="rounded-lg border border-slate-300 px-3 py-2
-            text-sm">
+    <x-header title="Katalog Barang" :subtitle="$products->total() . ' barang ditemukan'" />
+
+    <form method="GET" class="card mb-5 flex flex-col gap-3 p-3 sm:flex-row">
+        <label class="relative flex-1">
+            <x-icon name="search" class="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari barang..." aria-label="Cari barang" class="input !pl-10">
+        </label>
+        <select name="category" aria-label="Kategori" class="input sm:!w-60">
             <option value="">Semua kategori</option>
             @foreach ($categories as $category)
-                <option value="{{ $category->id }}" @selected(request('category') ==
-                    $category->id)>
-                    {{ $category->name }}
-                </option>
+                <option value="{{ $category->id }}" @selected(request('category') == $category->id)>{{ $category->name }}</option>
             @endforeach
         </select>
-        <button class="bg-violet-600 text-white px-4 py-2 rounded-lg text-sm">Cari</button>
+        <button class="btn-primary">Cari</button>
     </form>
- 
-    <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-5">
-        @forelse ($products as $product)
-            <a href="{{ route('catalog.show', $product) }}"
-               class="bg-white rounded-xl border border-slate-100 overflow-hidden">
-                <img class="w-full h-36 object-cover"
-                     src="{{ $product->image ?: 'https://placehold.co/600x400?text=Rentify'
-                         }}"
-                     alt="{{ $product->name }}">
-                <div class="p-4">
-                    <h2 class="font-semibold">{{ $product->name }}</h2>
-                    <p class="text-sm text-slate-500">{{ $product->category->name }}</p>
-                    <p class="text-violet-700 font-medium mt-1">
-                        Rp {{ number_format($product->price_per_day, 0, ',', '.') }}/hari
-                    </p>
-                    <p class="text-xs text-slate-500">Stok: {{ $product->stock }}</p>
-                </div>
-            </a>
-        @empty
-            <p class="text-slate-500">Barang tidak ditemukan.</p>
-        @endforelse
+
+    <div class="mb-6 flex flex-wrap gap-2">
+        @php $chip = 'rounded-full border px-4 py-1.5 text-sm font-semibold transition '; @endphp
+        @php $on = 'border-brand-600 bg-brand-600 text-white'; $off = 'border-slate-200 bg-white text-slate-600 hover:border-brand-300 hover:text-brand-700'; @endphp
+        <a href="{{ route('catalog.index', array_filter(['q' => request('q')])) }}" class="{{ $chip . (request('category') ? $off : $on) }}">Semua</a>
+        @foreach ($categories as $category)
+            <a href="{{ route('catalog.index', array_filter(['q' => request('q'), 'category' => $category->id])) }}"
+               class="{{ $chip . (request('category') == $category->id ? $on : $off) }}">{{ $category->name }}</a>
+        @endforeach
     </div>
- 
-    <div class="mt-6">{{ $products->links() }}</div>
+
+    @if ($products->isEmpty())
+        <div class="card">
+            <x-empty text="Barang tidak ditemukan.">
+                <a href="{{ route('catalog.index') }}" class="btn-light mt-4">Reset pencarian</a>
+            </x-empty>
+        </div>
+    @else
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            @foreach ($products as $product)
+                <x-product-card :product="$product" />
+            @endforeach
+        </div>
+    @endif
+
+    <div class="mt-8">{{ $products->links() }}</div>
 @endsection

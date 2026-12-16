@@ -1,53 +1,46 @@
 @extends('layouts.app')
- 
+
 @section('title', 'Barang')
- 
+
 @section('content')
-    <div class="flex justify-between items-center mb-5">
-        <h1 class="text-2xl font-bold">Barang</h1>
-        <a href="{{ route('admin.products.create') }}" class="bg-violet-600 text-white px-4
-            py-2 rounded-lg text-sm">+ Tambah</a>
-    </div>
- 
-    <div class="bg-white rounded-xl border border-slate-100 overflow-x-auto">
-        <table class="w-full text-sm">
-            <thead class="bg-slate-50 text-left text-slate-500">
-                <tr>
-                    <th class="px-4 py-3">Nama</th>
-                    <th class="px-4 py-3">Kategori</th>
-                    <th class="px-4 py-3">Tarif/hari</th>
-                    <th class="px-4 py-3">Stok</th>
-                    <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3"></th>
-                </tr>
+    <x-header title="Barang" subtitle="Atur tarif, stok, dan ketersediaan.">
+        <a href="{{ route('admin.products.create') }}" class="btn-primary"><x-icon name="plus" class="h-4 w-4" /> Tambah</a>
+    </x-header>
+
+    <div class="card overflow-x-auto">
+        <table class="table-modern">
+            <thead>
+                <tr><th>Nama</th><th>Kategori</th><th>Tarif/hari</th><th>Stok</th><th>Status</th><th></th></tr>
             </thead>
-            <tbody class="divide-y">
+            <tbody>
                 @foreach ($products as $product)
                     <tr>
-                        <td class="px-4 py-3">{{ $product->name }}</td>
-                        <td class="px-4 py-3">{{ $product->category->name }}</td>
-                        <td class="px-4 py-3">
-                            Rp {{ number_format($product->price_per_day, 0, ',', '.') }}
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <x-product-image :product="$product" class="h-12 w-16 shrink-0 rounded-lg" />
+                                <span class="font-bold text-slate-900">{{ $product->name }}</span>
+                            </div>
                         </td>
-                        <td class="px-4 py-3">{{ $product->stock }}</td>
-                        <td class="px-4 py-3">{{ $product->is_active ? 'Aktif' : 'Nonaktif'
-                            }}</td>
-                        <td class="px-4 py-3 text-right flex gap-3 justify-end">
-                            <a href="{{ route('admin.products.edit', $product) }}"
-                               class="text-violet-700">Edit</a>
-                            <form method="POST"
-                                  action="{{ route('admin.products.destroy', $product) }}"
-                                  onsubmit="return confirm('Hapus barang ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button class="text-red-600">Hapus</button>
-                            </form>
+                        <td>{{ $product->category->name }}</td>
+                        <td class="font-semibold">Rp {{ number_format($product->price_per_day, 0, ',', '.') }}</td>
+                        <td class="{{ $product->stock > 0 ? '' : 'font-bold text-rose-600' }}">{{ $product->stock }}</td>
+                        <td><x-status :active="$product->is_active" /></td>
+                        <td>
+                            <div class="flex justify-end gap-2">
+                                <a href="{{ route('admin.products.edit', $product) }}" class="btn-light !py-1.5">Edit</a>
+                                <form method="POST" action="{{ route('admin.products.destroy', $product) }}"
+                                      onsubmit="return confirm('Hapus barang ini?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn-danger !py-1.5">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     </div>
- 
-    <div class="mt-5">{{ $products->links() }}</div>
+
+    <div class="mt-6">{{ $products->links() }}</div>
 @endsection
