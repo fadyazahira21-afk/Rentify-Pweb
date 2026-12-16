@@ -3,7 +3,7 @@
 Project UAS Pemrograman Web, Kelompok 6.
 Program Studi Teknologi Informasi, Fakultas Sains dan Teknologi, UIN Ar-Raniry Banda Aceh.
 
-Rentify adalah aplikasi web penyewaan barang berbasis **Laravel 12** dan **MySQL**. Pengunjung dapat melihat katalog, customer dapat mengajukan sewa beberapa barang sekaligus lalu membayarnya, dan admin memproses pengajuan: memverifikasi pembayaran, menyetujui atau menolak, mencatat pengembalian beserta denda. Setelah barang kembali, customer dapat memberi ulasan.
+Rentify adalah aplikasi web penyewaan barang berbasis **Laravel 12** dan **MySQL**. Pengunjung dapat melihat katalog, customer dapat mengajukan sewa beberapa barang sekaligus, membayarnya, lalu mengajukan pengembalian, dan admin memproses pengajuan: memverifikasi pembayaran, menyetujui atau menolak, mengecek dan mengonfirmasi pengembalian beserta denda. Setelah barang kembali, customer dapat memberi ulasan.
 
 ## Anggota Kelompok 6
 
@@ -17,11 +17,13 @@ Rentify adalah aplikasi web penyewaan barang berbasis **Laravel 12** dan **MySQL
 ## Fitur
 
 - **Katalog barang** dengan pencarian dan filter kategori, serta detail barang beserta rating dan ulasan.
-- **Autentikasi manual** (register, login, logout) dengan dua role: `customer` dan `admin`.
+- **Autentikasi manual** (register, login, logout) dengan dua role: `customer` dan `admin`. Admin mewakili toko, sehingga tidak bisa menyewa.
 - **Sewa multi-barang**: satu pengajuan dapat berisi beberapa barang, biaya dihitung otomatis (tarif × jumlah × hari sewa).
 - **Pembayaran** (simulasi): customer mengirim pembayaran, admin memverifikasi. Sewa hanya dapat disetujui setelah pembayaran terverifikasi.
 - **Manajemen stok**: stok berkurang saat sewa disetujui dan bertambah saat barang dikembalikan (`DB::transaction`).
 - **Pengembalian dan denda**: denda keterlambatan Rp25.000 per hari dan denda kerusakan yang diisi admin.
+- **Pengajuan pengembalian**: customer memberi tahu bahwa barang dikembalikan. Status menjadi *Menunggu pengecekan* sampai admin mengecek barang dan mengonfirmasi.
+- **Info toko**: alamat, jam buka, WhatsApp, tujuan pembayaran, dan aturan sewa (diatur di `config/toko.php`).
 - **Ulasan**: rating 1–5 dan komentar, hanya dari pemilik sewa yang sudah dikembalikan.
 - **Dashboard** dan **kelola kategori, barang, dan sewa** untuk admin.
 
@@ -54,13 +56,15 @@ Rentify adalah aplikasi web penyewaan barang berbasis **Laravel 12** dan **MySQL
 | `dikembalikan` | Barang kembali, denda dicatat | Bertambah |
 | `ditolak` | Pengajuan ditolak admin | Tidak berubah |
 
+Label *Menunggu pengecekan* bukan status baru. Sewanya masih `disewa`, dengan kolom `return_requested_at` yang sudah terisi.
+
 ## Prasyarat
 
 - PHP 8.2 atau lebih baru
 - Composer
 - MySQL (misalnya melalui XAMPP)
 - Git
-- Koneksi internet (Tailwind dan gambar contoh dimuat dari CDN)
+- Koneksi internet (Tailwind, font, dan gambar contoh dimuat dari internet)
 
 ## Cara Instalasi
 
@@ -114,6 +118,15 @@ Rentify adalah aplikasi web penyewaan barang berbasis **Laravel 12** dan **MySQL
 
    Buka `http://127.0.0.1:8000` di browser. Biarkan terminal tetap terbuka selama aplikasi dipakai.
 
+### Memperbarui instalasi lama
+
+Kalau project sudah pernah dipasang, jalankan ini setelah mengambil kode terbaru:
+
+```bash
+git pull origin main
+php artisan migrate
+```
+
 ## Akun Demo
 
 Dibuat otomatis oleh seeder:
@@ -130,8 +143,9 @@ Akun ini hanya untuk keperluan demo dan praktikum. Pendaftar baru dari halaman D
 1. Customer login, membuka katalog, lalu memilih barang dan mengisi tanggal serta jumlah.
 2. Customer mengirim pembayaran pada halaman detail sewa.
 3. Admin memverifikasi pembayaran, lalu menyetujui sewa (stok berkurang).
-4. Setelah barang kembali, admin mengisi kondisi barang dan denda kerusakan (jika ada), lalu menandai dikembalikan (stok pulih, denda dihitung).
-5. Customer dapat memberi ulasan untuk setiap barang.
+4. Customer membawa barang ke toko, lalu menekan **Ajukan Pengembalian** pada halaman detail sewa.
+5. Admin mengecek barang, mengisi kondisi dan denda kerusakan (jika ada), lalu menekan **Konfirmasi Dikembalikan** (stok pulih, denda dihitung). Admin tetap bisa mengonfirmasi walaupun customer belum mengajukan.
+6. Customer dapat memberi ulasan untuk setiap barang.
 
 ## Struktur Singkat
 
@@ -141,7 +155,8 @@ app/Http/Controllers/   AuthController, CatalogController, CategoryController,
                         ReviewController, ManageBookingController, dll.
 app/Models/             User, Category, Product, Booking, Payment,
                         BookingReturn, Penalty, Review
-database/migrations/    Migration sembilan tabel
+config/toko.php         Info toko dan tujuan pembayaran
+database/migrations/    Migration tabel dan perubahannya
 database/seeders/       Akun demo, kategori, dan barang contoh
 resources/views/        Layout, katalog, sewa, dan halaman admin (Blade)
 routes/web.php          Seluruh route aplikasi
@@ -149,6 +164,8 @@ routes/web.php          Seluruh route aplikasi
 
 ## Catatan
 
-- Gambar barang contoh memakai layanan `picsum.photos` (foto acak) dan membutuhkan internet. Admin dapat mengganti URL gambar lewat menu **Barang**.
+- Gambar barang contoh diambil dari Unsplash dan Bing, sehingga membutuhkan internet. Admin dapat mengganti URL gambar lewat menu **Barang**.
 - Model untuk tabel `returns` bernama `BookingReturn`, karena `Return` adalah kata yang dicadangkan PHP.
+- Info toko dan rekening di `config/toko.php` masih data dummy. Ganti sebelum dipakai publik.
+- Denda keterlambatan dihitung dari tanggal admin mengonfirmasi pengembalian.
 - Menjalankan ulang `php artisan db:seed` mengembalikan stok, tarif, dan gambar barang contoh ke nilai awal.
